@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mozerki.com/sitemap.xml
