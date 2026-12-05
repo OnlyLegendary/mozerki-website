@@ -85,9 +85,7 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--grey);padding-top:
 .ident{background:var(--bg);position:relative;padding:2.2rem 1rem 1.6rem;border-bottom:1px solid var(--line)}
 .ident svg{display:block;width:100%;max-width:1180px;height:auto;max-height:74vh;margin:0 auto}
 #swoosh,#lockup{fill:var(--ink)}#star path{fill:var(--ink)}#ident-svg>path{stroke:var(--ink)}#trail{stroke:var(--ink)}
-#star.flying{filter:drop-shadow(0 0 4px rgba(32,33,36,.35))}
-#swoosh{transition:opacity 1.4s ease .2s}#swoosh.settled{opacity:.18}
-.replay{position:absolute;right:1rem;bottom:.8rem;background:none;border:1px solid #bdb9ae;color:var(--grey);font:500 .8rem var(--head);padding:.35rem .8rem;cursor:pointer}
+#swoosh{opacity:.18}
+.replay{display:none;position:absolute;right:1rem;bottom:.8rem;background:none;border:1px solid #bdb9ae;color:var(--grey);font:500 .8rem var(--head);padding:.35rem .8rem;cursor:pointer}
 .replay:hover{color:var(--ink);border-color:var(--ink)}
 .intro{padding:4rem 0 4.5rem}.intro .wrap{max-width:900px}
-@media(prefers-reduced-motion:reduce){#swoosh{transition:none}}
