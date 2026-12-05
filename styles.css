@@ -86,4 +86,15 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--grey);padding-top:
 .ident img{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}
 header.site .wm img{display:block;height:18px;width:auto}footer.site .wm img{display:block;height:22px;width:auto}
 .intro{padding:4rem 0 4.5rem}.intro .wrap{max-width:900px}
+/* ===== Dark theme: paste at the very end of styles.css ===== */
+:root{--bg:#000;--white:#0E0E0F;--ink:#F5F3ED;--grey:#B5B2AA;--line:#26272A}
+header.site{background:#000;border-bottom:1px solid #26272A}
+nav{background:transparent}
+@media(max-width:820px){nav{background:#000;border-bottom:1px solid #26272A}}
+section.s.dark{background:#161718;color:var(--ink)}
+.sizes div{border-color:var(--ink);color:var(--ink)}
+.principles li{border-bottom-color:#2f3033}
+footer.site{background:#000;border-top:1px solid #26272A}
+.btn{color:#000}.btn:hover{color:var(--ink)}.btn.alt{color:var(--ink)}.btn.alt:hover{color:#000}
+.skip{color:#000}
 
