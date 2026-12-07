@@ -209,7 +209,7 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
 .shop-hero .lede{max-width:55ch}
 .shop-open-note{display:inline-flex;align-items:center;gap:.65rem;margin-top:1.1rem;padding:.65rem .9rem;border:1px solid #45474a;background:#111214;color:var(--grey);font:600 .85rem var(--head)}
 .shop-status-dot{width:8px;height:8px;border-radius:50%;background:var(--o);box-shadow:0 0 0 4px #ffd21f20}
-.shop-hero-mark{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.08em;font:800 clamp(2rem,4vw,3.3rem)/1 var(--head);letter-spacing:-.08em;transform:rotate(-8deg)}
+.shop-hero-mark{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.08em;font:800 clamp(2rem,4vw,3.3rem)/1 var(--head);letter-spacing:-.08em;transform:none}
 .shop-hero-mark span:nth-child(1){color:var(--m)}.shop-hero-mark span:nth-child(2){color:var(--o)}.shop-hero-mark span:nth-child(3){color:var(--z)}.shop-hero-mark span:nth-child(4){color:var(--e)}.shop-hero-mark span:nth-child(5){color:var(--r)}.shop-hero-mark span:nth-child(6){color:var(--k)}.shop-hero-mark span:nth-child(7){color:var(--i)}
 .shop-catalog{padding-top:4.5rem!important}
 .shop-section-heading,.shop-detail-heading{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2.5rem}
