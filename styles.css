@@ -177,3 +177,26 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
   .point-mark{grid-row:1/3;margin-top:.15rem}
   .quick-points h2{font-size:1.05rem}
 }
+
+
+/* Shop and archival product listing */
+.shop-intro{padding:4.5rem 0 3rem}
+.shop-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:3rem;align-items:start}
+.shop-photo-placeholder{min-height:390px;border:1px dashed #555;background:var(--raise);display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;color:var(--grey);font:600 .95rem var(--head);letter-spacing:.04em}
+.shop-kicker{font:700 .78rem var(--head);letter-spacing:.13em;color:var(--grey);text-transform:uppercase;margin-bottom:.8rem}
+.shop-meta{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.shop-meta span{border:1px solid var(--line);padding:.35rem .7rem;font:600 .82rem var(--head);color:var(--grey)}
+.shop-panel{background:var(--raise);border:1px solid var(--line);padding:1.5rem;margin-top:1.5rem}
+.shop-panel h3{margin-bottom:.65rem}
+.shop-warning{border-left:4px solid var(--k);background:#211516;padding:1.25rem 1.4rem;margin:1.5rem 0}
+.shop-warning h3{color:#ff9a9a}
+.shop-warning p:last-child,.shop-panel p:last-child{margin-bottom:0}
+.shop-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.shop-facts>div{border-top:2px solid var(--line);padding-top:.8rem}
+.shop-facts b{display:block;font:600 .85rem var(--head);color:var(--grey);margin-bottom:.25rem}
+.shop-facts span{font:1rem var(--body)}
+.shop-buy{background:var(--panel);border:1px solid var(--line);padding:1.5rem;margin-top:1.5rem}
+.shop-gallery-placeholder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.shop-gallery-placeholder .shop-photo-placeholder{min-height:180px}
+@media(max-width:820px){.shop-layout{grid-template-columns:1fr;gap:2rem}.shop-photo-placeholder{min-height:300px}}
+@media(max-width:520px){.shop-facts{grid-template-columns:1fr}.shop-gallery-placeholder{grid-template-columns:1fr}.shop-gallery-placeholder .shop-photo-placeholder{min-height:220px}}
