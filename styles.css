@@ -254,3 +254,16 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
  .shop-hero{padding:3.5rem 0}.store-product{padding:1.1rem}.store-image-main{min-height:260px}
  .shop-coming{align-items:flex-start;flex-direction:column}.shop-promise-grid{grid-template-columns:1fr;gap:1rem}
 }
+
+
+/* Offinator product photography */
+.store-image-main{padding:0;overflow:hidden;border:1px solid #303135;background:#090a0b}
+.store-image-main img{display:block;width:100%;height:100%;min-height:320px;object-fit:contain}
+.store-image-thumbs span{display:block;min-width:0;min-height:0;padding:0;overflow:hidden;border:1px solid #303135;background:#090a0b}
+.store-image-thumbs img{display:block;width:100%;height:125px;object-fit:contain}
+.shop-photo{margin:0;background:var(--raise);border:1px solid var(--line);overflow:hidden}
+.shop-photo img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#090a0b}
+.shop-photo figcaption{padding:.65rem .85rem;color:var(--grey);font:600 .78rem var(--head);letter-spacing:.04em}
+.shop-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.shop-gallery .shop-photo img{height:190px;object-fit:contain}
+@media(max-width:520px){.shop-gallery{grid-template-columns:1fr}.shop-gallery .shop-photo img{height:220px}}
