@@ -285,5 +285,6 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
 .team-card-copy h3{font-size:1.45rem;margin-bottom:.55rem}
 .team-card-copy>p:last-child{font-size:1rem;color:var(--grey)}
 .team-note{margin-top:1.5rem;color:var(--grey);font-size:.9rem}
-@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep all five team profiles in one row on desktop and tablet. */
+@media(min-width:621px){.team-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row}}
 @media(max-width:620px){.founder-profile{grid-template-columns:1fr;gap:1.4rem;padding:1rem}.founder-profile .team-photo-placeholder{max-height:none}.team-grid{grid-template-columns:1fr 1fr;gap:.8rem}.team-card-copy{padding:.85rem}.team-card-copy h3{font-size:1.2rem}}
