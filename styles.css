@@ -278,14 +278,12 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
 .team-role{font:700 .75rem var(--head);letter-spacing:.13em;color:var(--grey);margin:0 0 .65rem}
 .founder-copy h3{font-size:clamp(2rem,4vw,3rem);margin-bottom:.8rem}
 .founder-copy p:last-child,.team-card-copy p:last-child{margin-bottom:0}
-.team-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.2rem}
-.team-card:nth-child(4){grid-column:2/span 2}
-.team-card:nth-child(5){grid-column:4/span 2}
+.team-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2rem}
 .team-card{background:var(--raise);border:1px solid var(--line);min-width:0}
 .team-card .team-photo-placeholder{aspect-ratio:4/5;min-height:0}
 .team-card-copy{padding:1.1rem}
 .team-card-copy h3{font-size:1.45rem;margin-bottom:.55rem}
 .team-card-copy>p:last-child{font-size:1rem;color:var(--grey)}
 .team-note{margin-top:1.5rem;color:var(--grey);font-size:.9rem}
-@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-card:nth-child(4),.team-card:nth-child(5){grid-column:auto}}
+@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.founder-profile{grid-template-columns:1fr;gap:1.4rem;padding:1rem}.founder-profile .team-photo-placeholder{max-height:none}.team-grid{grid-template-columns:1fr 1fr;gap:.8rem}.team-card-copy{padding:.85rem}.team-card-copy h3{font-size:1.2rem}}
