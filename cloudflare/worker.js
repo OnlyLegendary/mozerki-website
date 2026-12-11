@@ -7,7 +7,7 @@ const ALLOWED_ORIGINS = new Set([
 
 const INVENTORY_LIMIT = 40;
 const SESSION_LIFETIME_SECONDS = 30 * 60;
-const RESERVATION_LIFETIME_MS = 35 * 60 * 1000;
+const RESERVATION_LIFETIME_MS = 40 * 60 * 1000;
 
 function corsHeaders(origin) {
   return {
