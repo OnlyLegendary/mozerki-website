@@ -15,7 +15,7 @@
   }
 
   function configured() {
-    return !API_BASE.includes("YOUR-SUBDOMAIN");
+    return API_BASE.startsWith("https://") && !API_BASE.includes("YOUR-SUBDOMAIN");
   }
 
   async function verifyReturn() {
@@ -81,8 +81,10 @@
     button.disabled = true;
     button.textContent = "Checkout setup in progress";
   } else {
+    button.disabled = false;
+    button.textContent = "Start secure checkout";
     verifyReturn().then((hasSession) => {
-      if (!hasSession) setStatus("Your payment details are entered securely in the form below.");
+      if (!hasSession) setStatus("Select Start secure checkout to enter payment details securely on this page.");
     });
   }
 })();
