@@ -69,7 +69,7 @@ export default {
       try {
         const params = new URLSearchParams();
         params.set("mode", "payment");
-        params.set("ui_mode", "embedded_page");
+        params.set("ui_mode", "embedded");
         params.set("redirect_on_completion", "if_required");
         params.set("return_url", "https://mozerki.com/shop.html?session_id={CHECKOUT_SESSION_ID}");
         params.set("line_items[0][price]", env.STRIPE_PRICE_ID);
