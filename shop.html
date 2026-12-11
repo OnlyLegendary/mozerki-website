@@ -131,18 +131,24 @@
         </div>
 <div class="shop-buy" id="payment">
           <p class="shop-kicker">SECURE PAYMENT &amp; CHECKOUT</p>
-          <h3>Reserve your first-edition piece.</h3>
-          <p><strong>$15.99 USD</strong> per TV Offinator display collectible, plus <strong>$3.00 US shipping</strong>.</p>
-          <p>Checkout is handled by Stripe. The checkout page collects your shipping address and displays the order total, including any applicable tax, before you submit payment. Orders are limited to 40 checkout completions.</p>
+          <h3>Checkout on MOZERKI.</h3>
+          <p>Complete your order right here on mozerki.com. Payment details are entered in Stripe's secure embedded checkout form and are never handled by MOZERKI's website.</p>
+          <div class="checkout-summary">
+            <div><span>TV Offinator display collectible</span><strong>$15.99 USD</strong></div>
+            <div><span>US shipping</span><strong>$3.00 USD</strong></div>
+            <div><span>Tax</span><strong>Calculated at checkout if applicable</strong></div>
+          </div>
           <div class="shop-panel">
             <h3>Mount Dora local hand delivery</h3>
             <p>Live in Mount Dora? <strong>Free local hand delivery may be available by arrangement.</strong> Email <a href="mailto:seth@mozerki.com?subject=Offinator%20Mount%20Dora%20local%20delivery">seth@mozerki.com</a> before placing an order to confirm whether delivery can be arranged.</p>
-            <p><strong>Please do not complete Stripe checkout until local delivery arrangements are confirmed.</strong> The online checkout is configured for US shipping and adds the $3.00 shipping charge; local hand delivery is arranged separately.</p>
+            <p><strong>Do not use online checkout for a local hand-delivery order.</strong> Confirm the arrangement by email first. The embedded online checkout is for US shipping and adds the $3.00 shipping charge.</p>
           </div>
-          <div class="store-product-actions">
-            <a class="btn" href="https://buy.stripe.com/00w3cv0Ns5bp3Er59O8g000" target="_blank" rel="noopener noreferrer">Continue to secure checkout</a>
+          <div id="mozerki-checkout" class="mozerki-checkout">
+            <p id="checkout-status" class="checkout-status" role="status" aria-live="polite">Secure embedded checkout is being connected to MOZERKI.</p>
+            <button id="checkout-start" class="btn" type="button" disabled>Checkout setup in progress</button>
+            <div id="stripe-checkout" hidden></div>
           </div>
-          <p>The Offinator is a <strong>battery-free, non-operational display collectible</strong>. No battery is included. It is not a working television-control device and must not be powered or operated. Review the documented limitations above before purchasing.</p>
+          <p class="store-safety-short">The Offinator is a <strong>battery-free, non-operational display collectible</strong>. No battery is included. It is not a working television-control device and must not be powered or operated. Review all documented limitations above before purchasing.</p>
         </div>
       </div>
     </div>
@@ -165,5 +171,7 @@
 <ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="shop.html" aria-current="page">Shop</a></li><li><a href="philosophy.html">Philosophy</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="support.html">Support</a></li><li><a href="about.html">About</a></li></ul>
 <p class="fine">&copy; <span id="year">2026</span> MOZERKI. An independent company in early development.</p>
 </div></footer>
+<script src="https://js.stripe.com/v3/" defer></script>
+<script src="assets/js/embedded-checkout.js" defer></script>
 <script src="script.js" defer></script>
 </body></html>
