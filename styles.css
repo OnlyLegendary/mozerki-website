@@ -269,6 +269,13 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
 @media(max-width:520px){.shop-gallery{grid-template-columns:1fr}.shop-gallery .shop-photo img{height:220px}}
 
 
+/* Text-only team profiles: no portraits or photo placeholders. */
+.founder-profile-text{grid-template-columns:1fr;max-width:760px}
+.team-grid-text{grid-template-columns:repeat(3,minmax(0,1fr))}
+.team-grid-text .team-card-copy{padding:1.3rem}
+@media(max-width:820px){.team-grid-text{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.team-grid-text{grid-template-columns:1fr}}
+
 /* Founder and team profiles */
 .team-intro{color:var(--grey);max-width:58ch;margin-bottom:2.5rem}
 .founder-profile{display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr;gap:2.5rem;align-items:center;padding:1.5rem;background:var(--raise);border:1px solid var(--line);margin:2rem 0 3rem}
