@@ -1,6 +1,6 @@
 (() => {
   // Replace YOUR-SUBDOMAIN with the workers.dev subdomain shown by Cloudflare.
-  const API_BASE = "https://mozerki-checkout.YOUR-SUBDOMAIN.workers.dev";
+  const API_BASE = "https://mozerki-checkout.seth-soileau1234.workers.dev";
   const root = document.getElementById("mozerki-checkout");
   if (!root) return;
 
