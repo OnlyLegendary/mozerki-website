@@ -6,8 +6,9 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const INVENTORY_LIMIT = 40;
-const SESSION_LIFETIME_SECONDS = 30 * 60;
-const RESERVATION_LIFETIME_MS = 40 * 60 * 1000;
+const SESSION_LIFETIME_SECONDS = 45 * 60;
+const RESERVATION_LIFETIME_MS = 55 * 60 * 1000;
+const RESERVATION_RECHECK_MS = 5 * 60 * 1000;
 
 function corsHeaders(origin) {
   return {
@@ -143,13 +144,8 @@ export class OffinatorInventory extends DurableObject {
   async reserve(reservationId, expiresAt) {
     const now = Date.now();
     const result = this.ctx.storage.transactionSync(() => {
-      this.ctx.storage.sql.exec(
-        "UPDATE reservations SET status = 'released' WHERE status = 'reserved' AND expires_at <= ?",
-        now
-      );
       const row = this.ctx.storage.sql.exec(
-        "SELECT COUNT(*) AS used FROM reservations WHERE status = 'paid' OR (status = 'reserved' AND expires_at > ?)",
-        now
+        "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
       ).toArray()[0];
       if (Number(row.used) >= INVENTORY_LIMIT) return false;
       this.ctx.storage.sql.exec(
@@ -165,11 +161,38 @@ export class OffinatorInventory extends DurableObject {
   }
 
   async attachSession(reservationId, sessionId) {
-    this.ctx.storage.sql.exec(
+    const result = this.ctx.storage.sql.exec(
       "UPDATE reservations SET session_id = ? WHERE id = ? AND status = 'reserved'",
       sessionId,
       reservationId
     );
+    if (result.rowsWritten !== 1) throw new Error("The inventory reservation is no longer active.");
+  }
+
+  async recordLocalSale(quantity = 1) {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > INVENTORY_LIMIT) {
+      throw new Error("Quantity must be a whole number between 1 and 40.");
+    }
+    const now = Date.now();
+    return this.ctx.storage.transactionSync(() => {
+      const row = this.ctx.storage.sql.exec(
+        "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
+      ).toArray()[0];
+      if (Number(row.used) + quantity > INVENTORY_LIMIT) {
+        throw new Error("Not enough Offinators remain in inventory.");
+      }
+      for (let i = 0; i < quantity; i++) {
+        this.ctx.storage.sql.exec(
+          "INSERT INTO reservations (id, session_id, status, expires_at, created_at) VALUES (?, NULL, 'paid', 0, ?)",
+          "local-" + crypto.randomUUID(),
+          now
+        );
+      }
+      const updated = this.ctx.storage.sql.exec(
+        "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
+      ).toArray()[0];
+      return Math.max(0, INVENTORY_LIMIT - Number(updated.used));
+    });
   }
 
   async release(reservationId) {
@@ -181,8 +204,10 @@ export class OffinatorInventory extends DurableObject {
   }
 
   async complete(reservationId, sessionId) {
+    // A verified Stripe success takes precedence over an earlier release event.
+    // This also makes webhook retries and out-of-order delivery idempotent.
     this.ctx.storage.sql.exec(
-      "UPDATE reservations SET status = 'paid', session_id = COALESCE(?, session_id) WHERE id = ? AND status = 'reserved'",
+      "UPDATE reservations SET status = 'paid', session_id = COALESCE(?, session_id) WHERE id = ? AND status IN ('reserved', 'released')",
       sessionId || null,
       reservationId
     );
@@ -192,8 +217,7 @@ export class OffinatorInventory extends DurableObject {
   async available() {
     const now = Date.now();
     const row = this.ctx.storage.sql.exec(
-      "SELECT COUNT(*) AS used FROM reservations WHERE status = 'paid' OR (status = 'reserved' AND expires_at > ?)",
-      now
+      "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
     ).toArray()[0];
     return Math.max(0, INVENTORY_LIMIT - Number(row.used));
   }
@@ -205,15 +229,56 @@ export class OffinatorInventory extends DurableObject {
     if (row.next_expiry == null) {
       await this.ctx.storage.deleteAlarm();
     } else {
-      await this.ctx.storage.setAlarm(Number(row.next_expiry));
+      await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Number(row.next_expiry)));
     }
   }
 
   async alarm() {
-    this.ctx.storage.sql.exec(
-      "UPDATE reservations SET status = 'released' WHERE status = 'reserved' AND expires_at <= ?",
-      Date.now()
-    );
+    const now = Date.now();
+    const due = this.ctx.storage.sql.exec(
+      "SELECT id, session_id FROM reservations WHERE status = 'reserved' AND expires_at <= ?",
+      now
+    ).toArray();
+
+    for (const reservation of due) {
+      if (!reservation.session_id) {
+        this.ctx.storage.sql.exec(
+          "UPDATE reservations SET status = 'released' WHERE id = ? AND status = 'reserved'",
+          reservation.id
+        );
+        continue;
+      }
+
+      try {
+        // Never release stock based on a local timer alone. Confirm the Stripe
+        // Checkout Session is actually expired before freeing its reservation.
+        const response = await fetch(
+          "https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(reservation.session_id),
+          { headers: { Authorization: "Bearer " + this.env.STRIPE_SECRET_KEY } }
+        );
+        if (!response.ok) throw new Error("Unable to verify checkout session.");
+        const session = await response.json();
+
+        if (session.status === "complete" && session.payment_status === "paid") {
+          await this.complete(reservation.id, session.id);
+        } else if (session.status === "expired" && session.payment_status !== "paid") {
+          await this.release(reservation.id);
+        } else {
+          this.ctx.storage.sql.exec(
+            "UPDATE reservations SET expires_at = ? WHERE id = ? AND status = 'reserved'",
+            Date.now() + RESERVATION_RECHECK_MS,
+            reservation.id
+          );
+        }
+      } catch (error) {
+        console.error("Inventory session verification failed; reservation retained.");
+        this.ctx.storage.sql.exec(
+          "UPDATE reservations SET expires_at = ? WHERE id = ? AND status = 'reserved'",
+          Date.now() + RESERVATION_RECHECK_MS,
+          reservation.id
+        );
+      }
+    }
     await this.scheduleNextAlarm();
   }
 }
@@ -237,6 +302,27 @@ export default {
     }
 
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
+
+    if (url.pathname === "/admin/local-sale" && request.method === "POST") {
+      if (!env.INVENTORY_ADMIN_SECRET ||
+          request.headers.get("Authorization") !== "Bearer " + env.INVENTORY_ADMIN_SECRET) {
+        return json({ error: "Unauthorized." }, 401);
+      }
+      if (!env.OFFINATOR_INVENTORY) return json({ error: "Inventory is not configured." }, 503);
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Send a JSON body with an optional quantity." }, 400);
+      }
+      const quantity = body?.quantity === undefined ? 1 : body.quantity;
+      try {
+        const available = await inventoryStub(env).recordLocalSale(quantity);
+        return json({ recorded: quantity, available }, 200);
+      } catch (error) {
+        return json({ error: error.message || "Unable to record local sale." }, 409);
+      }
+    }
 
     if (url.pathname === "/config" && request.method === "GET") {
       if (!env.STRIPE_PUBLISHABLE_KEY) return json({ error: "Checkout is not configured yet." }, 503, origin);
@@ -266,6 +352,7 @@ export default {
 
         const params = new URLSearchParams();
         params.set("mode", "payment");
+        params.set("payment_method_types[0]", "card");
         params.set("ui_mode", "embedded");
         params.set("redirect_on_completion", "if_required");
         params.set("expires_at", String(Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS));
