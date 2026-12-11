@@ -395,7 +395,7 @@ export default {
 
         const params = new URLSearchParams();
         params.set("mode", "payment");
-        params.set("payment_method_types[0]", "card");
+        params.set("allowed_payment_method_types[0]", "card");
         params.set("ui_mode", "embedded");
         params.set("redirect_on_completion", "if_required");
         params.set("expires_at", String(Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS));
