@@ -345,7 +345,7 @@ export default {
       const quantity = body?.quantity === undefined ? 1 : body.quantity;
       const saleId = request.headers.get("Idempotency-Key") || "";
       try {
-        const available = await inventoryStub(env).recordLocalSale(quantity, saleId);
+        const available = await inventoryStub(env).recordManualSale(quantity, saleId, body?.source || "local");
         return json({ recorded: quantity, source: body?.source || "local", available }, 200);
       } catch (error) {
         return json({ error: error.message || "Unable to record local sale." }, 409);
