@@ -288,3 +288,20 @@ footer.site .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:
 /* Keep all five team profiles in one row on desktop and tablet. */
 @media(min-width:621px){.team-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row}}
 @media(max-width:620px){.founder-profile{grid-template-columns:1fr;gap:1.4rem;padding:1rem}.founder-profile .team-photo-placeholder{max-height:none}.team-grid{grid-template-columns:1fr 1fr;gap:.8rem}.team-card-copy{padding:.85rem}.team-card-copy h3{font-size:1.2rem}}
+
+
+/* Embedded Stripe checkout */
+.checkout-summary{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:1.4rem 0;padding:.3rem 0}
+.checkout-summary>div{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.checkout-summary>div:last-child{border-bottom:0}
+.checkout-summary span{color:var(--grey)}
+.checkout-summary strong{font:600 .9rem var(--head);text-align:right}
+.mozerki-checkout{margin-top:1.5rem;padding:1.2rem;background:#090a0b;border:1px solid #303135}
+.checkout-status{font:600 .9rem var(--head);color:var(--grey);margin:0 0 1rem}
+.checkout-status.checkout-error{color:#ff9a9a}
+.mozerki-checkout .btn:disabled{opacity:.65;cursor:not-allowed}
+#stripe-checkout{min-height:320px;background:#090a0b}
+#stripe-checkout[hidden]{display:none}
+.mozerki-checkout.checkout-complete{border-color:var(--e);background:#10150e}
+.mozerki-checkout.checkout-complete .checkout-status{color:var(--e);font-size:1.05rem}
+@media(max-width:520px){.checkout-summary>div{flex-direction:column;gap:.15rem}.checkout-summary strong{text-align:left}}
