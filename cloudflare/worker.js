@@ -391,7 +391,6 @@ export default {
         params.set("line_items[0][quantity]", "1");
         params.set("shipping_address_collection[allowed_countries][0]", "US");
         params.set("shipping_options[0][shipping_rate]", env.STRIPE_SHIPPING_RATE_ID);
-        params.set("automatic_tax[enabled]", "true");
         params.set("metadata[product]", "TV Offinator");
         params.set("metadata[fulfillment_type]", "US shipping");
         params.set("metadata[reservation_id]", reservationId);
