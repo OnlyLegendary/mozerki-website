@@ -1,0 +1,10 @@
+name = "mozerki-checkout"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+workers_dev = true
+
+# Add these as encrypted Worker secrets in the Cloudflare dashboard:
+# STRIPE_SECRET_KEY
+# STRIPE_PUBLISHABLE_KEY
+# STRIPE_PRICE_ID
+# STRIPE_SHIPPING_RATE_ID
