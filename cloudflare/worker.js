@@ -41,8 +41,21 @@ async function stripeRequest(path, secret, params) {
   });
   const data = await response.json();
   if (!response.ok) {
-    console.error("Stripe API error", response.status, data && data.error && data.error.type);
-    throw new Error("Stripe could not process the checkout request.");
+    const stripeError = data && data.error ? data.error : {};
+    const safeDetails = {
+      status: response.status,
+      type: stripeError.type || null,
+      code: stripeError.code || null,
+      param: stripeError.param || null
+    };
+    console.error("Stripe API rejected checkout", safeDetails);
+    const error = new Error(
+      typeof stripeError.message === "string"
+        ? stripeError.message.slice(0, 240)
+        : "Stripe could not process the checkout request."
+    );
+    error.stripeDetails = safeDetails;
+    throw error;
   }
   return data;
 }
@@ -401,7 +414,10 @@ export default {
         return json({ clientSecret: session.client_secret }, 200, origin);
       } catch (error) {
         await inventory.release(reservationId);
-        return json({ error: error.message || "Unable to start checkout." }, 502, origin);
+        return json({
+          error: error.message || "Unable to start checkout.",
+          ...(error.stripeDetails ? { stripeError: error.stripeDetails } : {})
+        }, 502, origin);
       }
     }
 
