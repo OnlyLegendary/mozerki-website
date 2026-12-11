@@ -140,8 +140,9 @@ export class OffinatorInventory extends DurableObject {
       "CREATE INDEX IF NOT EXISTS reservations_status_expiry ON reservations(status, expires_at)"
     );
     this.ctx.storage.sql.exec(`
-      CREATE TABLE IF NOT EXISTS local_sales (
+      CREATE TABLE IF NOT EXISTS manual_sales (
         id TEXT PRIMARY KEY,
+        source TEXT NOT NULL CHECK (source IN ('local', 'payment_link')),
         quantity INTEGER NOT NULL,
         created_at INTEGER NOT NULL
       )
@@ -176,19 +177,25 @@ export class OffinatorInventory extends DurableObject {
     if (result.rowsWritten !== 1) throw new Error("The inventory reservation is no longer active.");
   }
 
-  async recordLocalSale(quantity = 1, saleId) {
+  async recordManualSale(quantity = 1, saleId, source = 'local') {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > INVENTORY_LIMIT) {
       throw new Error("Quantity must be a whole number between 1 and 40.");
     }
     if (typeof saleId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(saleId)) {
       throw new Error("A valid idempotency key is required.");
     }
+    if (!["local", "payment_link"].includes(source)) {
+      throw new Error("Source must be local or payment_link.");
+    }
     const now = Date.now();
     return this.ctx.storage.transactionSync(() => {
       const prior = this.ctx.storage.sql.exec(
-        "SELECT quantity FROM local_sales WHERE id = ?",
+        "SELECT quantity, source FROM manual_sales WHERE id = ?",
         saleId
       ).toArray()[0];
+      if (prior && (Number(prior.quantity) !== quantity || prior.source !== source)) {
+        throw new Error("That idempotency key was already used for a different sale.");
+      }
       if (!prior) {
         const row = this.ctx.storage.sql.exec(
           "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
@@ -197,15 +204,16 @@ export class OffinatorInventory extends DurableObject {
           throw new Error("Not enough Offinators remain in inventory.");
         }
         this.ctx.storage.sql.exec(
-          "INSERT INTO local_sales (id, quantity, created_at) VALUES (?, ?, ?)",
+          "INSERT INTO manual_sales (id, source, quantity, created_at) VALUES (?, ?, ?, ?)",
           saleId,
+          source,
           quantity,
           now
         );
         for (let i = 0; i < quantity; i++) {
           this.ctx.storage.sql.exec(
             "INSERT INTO reservations (id, session_id, status, expires_at, created_at) VALUES (?, NULL, 'paid', 0, ?)",
-            "local-" + saleId + "-" + i,
+            "manual-" + saleId + "-" + i,
             now
           );
         }
@@ -322,7 +330,7 @@ export default {
       return json({ ok: true, service: "MOZERKI checkout" }, 200, origin);
     }
 
-    if (url.pathname === "/admin/local-sale" && request.method === "POST") {
+    if (url.pathname === "/admin/record-sale" && request.method === "POST") {
       if (!env.INVENTORY_ADMIN_SECRET ||
           request.headers.get("Authorization") !== "Bearer " + env.INVENTORY_ADMIN_SECRET) {
         return json({ error: "Unauthorized." }, 401);
@@ -338,7 +346,7 @@ export default {
       const saleId = request.headers.get("Idempotency-Key") || "";
       try {
         const available = await inventoryStub(env).recordLocalSale(quantity, saleId);
-        return json({ recorded: quantity, available }, 200);
+        return json({ recorded: quantity, source: body?.source || "local", available }, 200);
       } catch (error) {
         return json({ error: error.message || "Unable to record local sale." }, 409);
       }
