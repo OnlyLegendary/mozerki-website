@@ -50,11 +50,12 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
-    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
-
+    // Health checks are public and can be opened directly in a browser (no Origin header).
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "MOZERKI checkout" }, 200, origin);
     }
+
+    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
 
     if (url.pathname === "/config" && request.method === "GET") {
       if (!env.STRIPE_PUBLISHABLE_KEY) return json({ error: "Checkout is not configured yet." }, 503, origin);
