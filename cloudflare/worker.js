@@ -139,6 +139,13 @@ export class OffinatorInventory extends DurableObject {
     this.ctx.storage.sql.exec(
       "CREATE INDEX IF NOT EXISTS reservations_status_expiry ON reservations(status, expires_at)"
     );
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS local_sales (
+        id TEXT PRIMARY KEY,
+        quantity INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    `);
   }
 
   async reserve(reservationId, expiresAt) {
@@ -169,24 +176,39 @@ export class OffinatorInventory extends DurableObject {
     if (result.rowsWritten !== 1) throw new Error("The inventory reservation is no longer active.");
   }
 
-  async recordLocalSale(quantity = 1) {
+  async recordLocalSale(quantity = 1, saleId) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > INVENTORY_LIMIT) {
       throw new Error("Quantity must be a whole number between 1 and 40.");
     }
+    if (typeof saleId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(saleId)) {
+      throw new Error("A valid idempotency key is required.");
+    }
     const now = Date.now();
     return this.ctx.storage.transactionSync(() => {
-      const row = this.ctx.storage.sql.exec(
-        "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
+      const prior = this.ctx.storage.sql.exec(
+        "SELECT quantity FROM local_sales WHERE id = ?",
+        saleId
       ).toArray()[0];
-      if (Number(row.used) + quantity > INVENTORY_LIMIT) {
-        throw new Error("Not enough Offinators remain in inventory.");
-      }
-      for (let i = 0; i < quantity; i++) {
+      if (!prior) {
+        const row = this.ctx.storage.sql.exec(
+          "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
+        ).toArray()[0];
+        if (Number(row.used) + quantity > INVENTORY_LIMIT) {
+          throw new Error("Not enough Offinators remain in inventory.");
+        }
         this.ctx.storage.sql.exec(
-          "INSERT INTO reservations (id, session_id, status, expires_at, created_at) VALUES (?, NULL, 'paid', 0, ?)",
-          "local-" + crypto.randomUUID(),
+          "INSERT INTO local_sales (id, quantity, created_at) VALUES (?, ?, ?)",
+          saleId,
+          quantity,
           now
         );
+        for (let i = 0; i < quantity; i++) {
+          this.ctx.storage.sql.exec(
+            "INSERT INTO reservations (id, session_id, status, expires_at, created_at) VALUES (?, NULL, 'paid', 0, ?)",
+            "local-" + saleId + "-" + i,
+            now
+          );
+        }
       }
       const updated = this.ctx.storage.sql.exec(
         "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
@@ -215,7 +237,6 @@ export class OffinatorInventory extends DurableObject {
   }
 
   async available() {
-    const now = Date.now();
     const row = this.ctx.storage.sql.exec(
       "SELECT COUNT(*) AS used FROM reservations WHERE status IN ('paid', 'reserved')"
     ).toArray()[0];
@@ -314,8 +335,9 @@ export default {
         return json({ error: "Send a JSON body with an optional quantity." }, 400);
       }
       const quantity = body?.quantity === undefined ? 1 : body.quantity;
+      const saleId = request.headers.get("Idempotency-Key") || "";
       try {
-        const available = await inventoryStub(env).recordLocalSale(quantity);
+        const available = await inventoryStub(env).recordLocalSale(quantity, saleId);
         return json({ recorded: quantity, available }, 200);
       } catch (error) {
         return json({ error: error.message || "Unable to record local sale." }, 409);
