@@ -3,8 +3,20 @@ main = "worker.js"
 compatibility_date = "2026-12-10"
 workers_dev = true
 
+[[durable_objects.bindings]]
+name = "OFFINATOR_INVENTORY"
+class_name = "OffinatorInventory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = [ "OffinatorInventory" ]
+
 # Add these as encrypted Worker secrets in the Cloudflare dashboard:
 # STRIPE_SECRET_KEY
+# STRIPE_WEBHOOK_SECRET
+#
+# These are regular Worker variables:
 # STRIPE_PUBLISHABLE_KEY
 # STRIPE_PRICE_ID
 # STRIPE_SHIPPING_RATE_ID
+# EMBEDDED_CHECKOUT_ENABLED = false until the existing Payment Link is retired
