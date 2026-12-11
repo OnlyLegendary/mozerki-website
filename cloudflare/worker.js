@@ -301,8 +301,6 @@ export default {
       return json({ ok: true, service: "MOZERKI checkout" }, 200, origin);
     }
 
-    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
-
     if (url.pathname === "/admin/local-sale" && request.method === "POST") {
       if (!env.INVENTORY_ADMIN_SECRET ||
           request.headers.get("Authorization") !== "Bearer " + env.INVENTORY_ADMIN_SECRET) {
@@ -323,6 +321,8 @@ export default {
         return json({ error: error.message || "Unable to record local sale." }, 409);
       }
     }
+
+    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
 
     if (url.pathname === "/config" && request.method === "GET") {
       if (!env.STRIPE_PUBLISHABLE_KEY) return json({ error: "Checkout is not configured yet." }, 503, origin);
