@@ -182,12 +182,29 @@ export class OffinatorInventory extends DurableObject {
   }
 
   async attachSession(reservationId, sessionId) {
+    const before = this.ctx.storage.sql.exec(
+      "SELECT status, expires_at FROM reservations WHERE id = ?",
+      reservationId
+    ).toArray()[0] || null;
     const result = this.ctx.storage.sql.exec(
       "UPDATE reservations SET session_id = ? WHERE id = ? AND status = 'reserved'",
       sessionId,
       reservationId
     );
-    if (result.rowsWritten !== 1) throw new Error("The inventory reservation is no longer active.");
+    if (result.rowsWritten !== 1) {
+      const status = before ? before.status : "missing";
+      const expired = before ? Number(before.expires_at) <= Date.now() : false;
+      console.error("Inventory reservation attach diagnostic", {
+        found: Boolean(before),
+        status,
+        expired,
+        rowsWritten: result.rowsWritten
+      });
+      throw new Error(
+        "Inventory reservation attach failed (found=" + Boolean(before) +
+        ", status=" + status + ", expired=" + expired + ")."
+      );
+    }
   }
 
   async recordManualSale(quantity = 1, saleId, source = 'local') {
