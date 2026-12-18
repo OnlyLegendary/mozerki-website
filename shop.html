@@ -33,7 +33,7 @@
       <h1>Hardware with a reason to exist.</h1>
       <p class="lede">Original projects and small-run objects from an independent electronics company. Each release will have its own story, specifications, and support information.</p>
       <div class="shop-open-note"><span class="shop-status-dot"></span> First edition ready · 40 units prepared</div>
-      <p class="shop-preorder-note">The TV Offinator first edition is finished, individually numbered, packaged, and ready. <a href="https://buy.stripe.com/00w3cv0Ns5bp3Er59O8g000" target="_blank" rel="noopener noreferrer">Order securely online through Stripe</a>. Local to Mount Dora? <a href="mailto:seth@mozerki.com?subject=Mount%20Dora%20TV%20Offinator%20local%20order&body=Hi%2C%20I%27m%20local%20to%20Mount%20Dora%20and%20I%27m%20interested%20in%20a%20TV%20Offinator.%20Please%20let%20me%20know%20about%20local%20hand%20delivery.">Email to arrange free local hand delivery</a> before ordering online. Local delivery is by arrangement and subject to confirmation.</p>
+      <p class="shop-preorder-note">The TV Offinator first edition is finished, individually numbered, packaged, and ready. Online checkout is available securely on this page. Local to Mount Dora? <a href="mailto:seth@mozerki.com?subject=Mount%20Dora%20TV%20Offinator%20local%20order&body=Hi%2C%20I%27m%20local%20to%20Mount%20Dora%20and%20I%27m%20interested%20in%20a%20TV%20Offinator.%20Please%20let%20me%20know%20about%20local%20hand%20delivery.">Email to arrange free local hand delivery</a> before ordering. Local delivery is by arrangement and subject to confirmation.</p>
     </div>
     <div class="shop-hero-mark" aria-hidden="true"><span>M</span><span>O</span><span>Z</span><span>E</span><span>R</span><span>K</span><span>I</span></div>
   </div>
@@ -65,9 +65,24 @@
         <div class="store-spec-row"><span>Current status</span><strong>Ready · 40 units prepared</strong></div>
         <div class="store-product-actions">
           <a class="btn alt" href="#offinator-details">Explore the Offinator</a>
-          <a class="btn" href="https://buy.stripe.com/00w3cv0Ns5bp3Er59O8g000" target="_blank" rel="noopener noreferrer">Buy online · $15.99</a>
+          <a class="btn" href="#embedded-checkout">Buy online · $15.99</a>
           <a class="link" href="mailto:seth@mozerki.com?subject=Mount%20Dora%20TV%20Offinator%20local%20order&body=Hi%2C%20I%27m%20local%20to%20Mount%20Dora%20and%20I%27m%20interested%20in%20a%20TV%20Offinator.%20Please%20let%20me%20know%20about%20local%20hand%20delivery.">Mount Dora local order</a>
         </div>
+        <section class="shop-panel" id="embedded-checkout" aria-labelledby="checkout-title">
+          <p class="shop-kicker">SECURE ON-PAGE CHECKOUT</p>
+          <h3 id="checkout-title">Complete your order.</h3>
+          <div class="checkout-summary">
+            <div><span>TV Offinator first edition</span><strong>$15.99</strong></div>
+            <div><span>US shipping</span><strong>$3.00</strong></div>
+            <div><span>Tax</span><strong>Calculated if applicable</strong></div>
+          </div>
+          <p>Mount Dora residents: please use the local-order email above instead of this shipped checkout.</p>
+          <div class="mozerki-checkout" id="mozerki-checkout">
+            <p class="checkout-status" id="checkout-status" role="status" aria-live="polite">Secure checkout is ready to load.</p>
+            <button class="btn" id="checkout-start" type="button">Load secure checkout</button>
+            <div id="stripe-checkout" hidden></div>
+          </div>
+        </section>
         <p class="store-safety-short">Online orders: $15.99 plus $3 US shipping before any applicable tax. Mount Dora hand delivery is free by arrangement; email first. Display-only collectible. No battery is included, and the unit is not intended to be powered or operated.</p>
       </div>
     </article>
@@ -134,7 +149,7 @@
           <p class="shop-kicker">FIRST EDITION · AVAILABLE NOW</p>
           <h3>40 units prepared.</h3>
           <p>All 40 remaining Offinators are programmed, individually numbered, packaged, and ready. Each package includes the Offinator display piece, PVC presentation box with fitted black foam, a printed founder photograph holding the matching number, and a matching number card on 80 lb cardstock.</p>
-          <p><strong>Online orders:</strong> $15.99 per unit plus $3 flat-rate US shipping before any applicable tax. <a href="https://buy.stripe.com/00w3cv0Ns5bp3Er59O8g000" target="_blank" rel="noopener noreferrer">Continue to secure Stripe checkout</a>.</p>
+          <p><strong>Online orders:</strong> $15.99 per unit plus $3 flat-rate US shipping before any applicable tax. Complete payment using the secure embedded checkout above; it stays on this page.</p>
           <p><strong>Mount Dora residents:</strong> Free local hand delivery may be arranged. <a href="mailto:seth@mozerki.com?subject=Mount%20Dora%20TV%20Offinator%20local%20order&body=Hi%2C%20I%27m%20local%20to%20Mount%20Dora%20and%20I%27m%20interested%20in%20a%20TV%20Offinator.%20Please%20let%20me%20know%20about%20local%20hand%20delivery.">Email first to arrange it</a>; wait for confirmation before paying online. Do not use the shipped checkout for local hand delivery.</p>
           <p><strong>Important:</strong> This is a non-operational display collectible. No battery is included. Do not attempt to power or operate it. All original design limitations are disclosed above.</p>
         </div>
@@ -159,5 +174,7 @@
 <ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="shop.html" aria-current="page">Shop</a></li><li><a href="philosophy.html">Philosophy</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="support.html">Support</a></li><li><a href="about.html">About</a></li></ul>
 <p class="fine">&copy; <span id="year">2026</span> MOZERKI. An independent company in early development.</p>
 </div></footer>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="assets/js/embedded-checkout.js" defer></script>
 <script src="script.js" defer></script>
 </body></html>
