@@ -69,8 +69,9 @@
       setStatus("Secure checkout is ready.");
     } catch (error) {
       setStatus(error.message || "Checkout could not be loaded. Please try again later.", true);
+      button.hidden = false;
       button.disabled = false;
-      button.textContent = "Load secure checkout";
+      button.textContent = "Retry secure checkout";
     }
   }
 
@@ -81,10 +82,11 @@
     button.disabled = true;
     button.textContent = "Checkout setup in progress";
   } else {
+    button.hidden = true;
     button.disabled = false;
-    button.textContent = "Start secure checkout";
+    button.textContent = "Retry secure checkout";
     verifyReturn().then((hasSession) => {
-      if (!hasSession) setStatus("Select Start secure checkout to enter payment details securely on this page.");
+      if (!hasSession) startCheckout();
     });
   }
 })();
