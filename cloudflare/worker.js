@@ -411,10 +411,8 @@ export default {
 
         const params = new URLSearchParams();
         params.set("mode", "payment");
-        params.set("allowed_payment_method_types[0]", "card");
-        params.set("ui_mode", "embedded_page");
+        params.set("ui_mode", "embedded");
         params.set("redirect_on_completion", "if_required");
-        params.set("expires_at", String(Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS));
         params.set("return_url", "https://mozerki.com/shop.html?session_id={CHECKOUT_SESSION_ID}");
         params.set("line_items[0][price]", env.STRIPE_PRICE_ID);
         params.set("line_items[0][quantity]", "1");
